@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Red - Sistema de Fichas Completo</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body { 
+            background: #ffffff;
+            color: #000000;
+            font-family: 'Arial', sans-serif;
+        }
+        .cyber-card {
+            background: #ffffff;
+            border: 2px solid #dc2626;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.1);
+        }
+        .cyber-input {
+            background: #ffffff;
+            border: 1px solid #dc2626;
+            color: #000000;
+        }
+        .cyber-input:focus {
+            background: #ffffff;
+            border-color: #dc2626;
+            box-shadow: 0 0 5px rgba(220, 38, 38, 0.3);
+            color: #000000;
+        }
+        .cyber-btn {
+            background: #dc2626;
+            border: 1px solid #dc2626;
+            color: #ffffff;
+            font-weight: bold;
+        }
+        .cyber-btn:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+            color: #ffffff;
+        }
+        .stat-box {
+            background: #f8f9fa;
+            border: 2px solid #dc2626;
+            border-radius: 5px;
+            padding: 10px;
+            text-align: center;
+            position: relative;
+        }
+        .stat-box .roll-btn {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            padding: 2px 5px;
+            font-size: 10px;
+        }
+        .health-bar {
+            height: 20px;
+            background: #e5e7eb;
+            border: 1px solid #dc2626;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .health-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .health-physical { background: #dc2626; }
+        .health-mental { background: #7c2d12; }
+        .navbar-cyber {
+            background: #dc2626 !important;
+            border-bottom: none;
+        }
+        .navbar-cyber .navbar-brand,
+        .navbar-cyber .nav-link {
+            color: #ffffff !important;
+        }
+        .navbar-cyber .nav-link:hover,
+        .navbar-cyber .nav-link.active {
+            color: #fecaca !important;
+        }
+        select.cyber-input {
+            background: #ffffff;
+        }
+        .btn-outline-danger {
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+        .btn-outline-danger:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+        .btn-outline-success {
+            border-color: #16a34a;
+            color: #16a34a;
+        }
+        .btn-outline-success:hover {
+            background: #16a34a;
+            color: #ffffff;
+        }
+        .btn-outline-info {
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+        .btn-outline-info:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+        h3, h4, h5 {
+            color: #dc2626;
+            border-bottom: 2px solid #dc2626;
+            padding-bottom: 5px;
+            margin-bottom: 20px;
+        }
+        .dice-result {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 300px;
+        }
+        .weapon-entry {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        .cyberware-entry {
+            background: #f1f5f9;
+            border: 1px solid #64748b;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        .skill-row {
+            padding: 5px;
+            border-radius: 3px;
+        }
+        .skill-row:hover {
+            background: #f8f9fa;
+        }
+        .skill-roll-btn {
+            padding: 2px 8px;
+            font-size: 12px;
+        }
+        .injury-critical { background-color: #fee2e2 !important; }
+        .injury-serious { background-color: #fef3c7 !important; }
+        .injury-light { background-color: #f0fdf4 !important; }
+        
+        .armor-section {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .location-armor {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 10px;
+            margin: 2px 0;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 3px;
+        }
+        
+        .netrunning-section {
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .netrunning-section .cyber-input {
+            background: #1e293b;
+            border-color: #475569;
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-cyber">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-robot"></i> Cyberpunk Red
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" onclick="showSection('character')">
+                            <i class="bi bi-person-circle"></i> Ficha
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('combat')">
+                            <i class="bi bi-lightning-charge"></i> Combate
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('netrunning')">
+                            <i class="bi bi-cpu"></i> Netrunning
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('characters')">
+                            <i class="bi bi-collection"></i> Personagens
+                        </a>
+                    </li>
+                </ul>
+                <div class="navbar-nav">
+                    <button class="btn cyber-btn btn-sm" onclick="saveCharacter()">
+                        <i class="bi bi-save"></i> Salvar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Lista de Personagens -->
+    <div id="characters-section" class="container-fluid mt-3" style="display: none;">
+        <div class="row">
+            <div class="col-12">
+                <div class="cyber-card p-3">
+                    <h3><i class="bi bi-collection"></i> Personagens Salvos</h3>
+                    <div class="mb-3">
+                        <button class="btn cyber-btn" onclick="createNewCharacter()">
+                            <i class="bi bi-plus-circle"></i> Novo Personagem
+                        </button>
+                        <button class="btn btn-outline-info ms-2" onclick="importCharacter()">
+                            <i class="bi bi-upload"></i> Importar
+                        </button>
+                        <button class="btn btn-outline-info ms-2" onclick="exportAllCharacters()">
+                            <i class="bi bi-download"></i> Exportar Todos
+                        </button>
+                    </div>
+                    <div id="character-list" class="row">
+                        <!-- Lista será populada dinamicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seção de Combate -->
+    <div id="combat-section" class="container-fluid mt-3" style="display: none;">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="cyber-card p-3">
+                    <h4><i class="bi bi-crosshair"></i> Ações de Combate</h4>
+                    <div class="mb-3">
+                        <button class="btn cyber-btn me-2" onclick="rollInitiative()">
+                            <i class="bi bi-lightning"></i> Iniciativa
+                        </button>
+                        <button class="btn btn-outline-info" onclick="rollFumbleTable()">
+                            <i class="bi bi-exclamation-triangle"></i> Tabela de Falha
+                        </button>
+                    </div>
+                    
+                    <h5>Armas Equipadas</h5>
+                    <div id="combat-weapons">
+                        <!-- Armas para combate serão listadas aqui -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-3">
+                <div class="cyber-card p-3">
+                    <h4><i class="bi bi-shield"></i> Proteção</h4>
+                    <div class="armor-section">
+                        <h6>Armadura por Localização</h6>
+                        <div class="location-armor">
+                            <span>Cabeça:</span>
+                            <input type="number" class="form-control cyber-input" id="armor-head" style="width: 60px;" min="0" value="0">
+                        </div>
+                        <div class="location-armor">
+                            <span>Corpo:</span>
+                            <input type="number" class="form-control cyber-input" id="armor-body" style="width: 60px;" min="0" value="0">
+                        </div>
+                        <div class="location-armor">
+                            <span>Braços:</span>
+                            <input type="number" class="form-control cyber-input" id="armor-arms" style="width: 60px;" min="0" value="0">
+                        </div>
+                        <div class="location-armor">
+                            <span>Pernas:</span>
+                            <input type="number" class="form-control cyber-input" id="armor-legs" style="width: 60px;" min="0" value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6>Ferimentos</h6>
+                        <div id="wounds-tracker">
+                            <!-- Rastreador de ferimentos -->
+                        </div>
+                        <button class="btn btn-outline-danger btn-sm mt-2" onclick="addWound()">
+                            <i class="bi bi-plus"></i> Adicionar Ferimento
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seção de Netrunning -->
+    <div id="netrunning-section" class="container-fluid mt-3" style="display: none;">
+        <div class="row">
+            <div class="col-12 mb-3">
+                <div class="netrunning-section">
+                    <h4><i class="bi bi-cpu"></i> Interface de Netrunning</h4>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label text-light">Interface</label>
+                            <input type="number" class="form-control cyber-input" id="interface-level" min="0" max="10" value="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label text-light">NET Actions</label>
+                            <input type="number" class="form-control cyber-input" id="net-actions" min="1" max="3" value="1">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label text-light">REZ</label>
+                            <input type="number" class="form-control cyber-input" id="rez-points" min="0" value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h5 class="text-light">Programs</h5>
+                            <div id="programs-list">
+                                <!-- Lista de programas -->
+                            </div>
+                            <button class="btn btn-outline-light btn-sm mt-2" onclick="addProgram()">
+                                <i class="bi bi-plus"></i> Adicionar Programa
+                            </button>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h5 class="text-light">Ações de NET</h5>
+                            <button class="btn btn-outline-info me-2 mb-2" onclick="rollNetAction('Backdoor')">Backdoor</button>
+                            <button class="btn btn-outline-info me-2 mb-2" onclick="rollNetAction('Cloak')">Cloak</button>
+                            <button class="btn btn-outline-info me-2 mb-2" onclick="rollNetAction('Control')">Control</button>
+                            <button class="btn btn-outline-info me-2 mb-2" onclick="rollNetAction('EyeDee')">Eye-Dee</button>
+                            <button class="btn btn-outline-info me-2 mb-2" onclick="rollNetAction('Pathfinder')">Pathfinder</button>
+                            <button class="btn btn-outline-info me-2 mb-2" onclick="rollNetAction('Scanner')">Scanner</button>
+                            <button class="btn btn-outline-info me-2 mb-2" onclick="rollNetAction('Slide')">Slide</button>
+                            <button class="btn btn-outline-info me-2 mb-2" onclick="rollNetAction('Virus')">Virus</button>
+                            <button class="btn btn-outline-info me-2 mb-2" onclick="rollNetAction('Zap')">Zap</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ficha do Personagem -->
+    <div id="character-section" class="container-fluid mt-3">
+        <!-- Informações Básicas -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="cyber-card p-3">
+                    <h3><i class="bi bi-person-badge"></i> Informações Básicas</h3>
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">Nome do Personagem</label>
+                            <input type="text" class="form-control cyber-input" id="characterName" placeholder="Nome do personagem">
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label">Papel</label>
+                            <select class="form-control cyber-input" id="role">
+                                <option value="">Selecione</option>
+                                <option value="rockerboy">Rockerboy</option>
+                                <option value="solo">Solo</option>
+                                <option value="netrunner">Netrunner</option>
+                                <option value="tech">Tech</option>
+                                <option value="medtech">Medtech</option>
+                                <option value="media">Media</option>
+                                <option value="exec">Exec</option>
+                                <option value="lawman">Lawman</option>
+                                <option value="fixer">Fixer</option>
+                                <option value="nomad">Nomad</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label">Nível de Papel</label>
+                            <input type="number" class="form-control cyber-input" id="roleLevel" min="1" max="10" value="1">
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label">Idade</label>
+                            <input type="number" class="form-control cyber-input" id="age" min="16" max="80" value="25">
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label">Improvement Points</label>
+                            <input type="number" class="form-control cyber-input" id="improvementPoints" min="0" value="0">
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label">Origem Cultural</label>
+                            <input type="text" class="form-control cyber-input" id="culturalOrigin" placeholder="Ex: Corporativo, Nomade, Rua">
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label">Estilo de Personalidade</label>
+                            <input type="text" class="form-control cyber-input" id="personality" placeholder="Ex: Rebelde, Calculista">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estatísticas -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="cyber-card p-3">
+                    <h3><i class="bi bi-bar-chart"></i> Estatísticas</h3>
+                    <div class="row">
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box">
+                                <button class="btn btn-outline-primary roll-btn" onclick="rollStat('int')" title="Rolar teste">🎲</button>
+                                <label class="form-label">INT</label>
+                                <input type="number" class="form-control cyber-input text-center" id="int" min="2" max="8" value="6" onchange="updateDerivedStats()" title="Inteligência - Capacidade de raciocínio e conhecimento" data-bs-toggle="tooltip">
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box">
+                                <button class="btn btn-outline-primary roll-btn" onclick="rollStat('ref')" title="Rolar teste">🎲</button>
+                                <label class="form-label">REF</label>
+                                <input type="number" class="form-control cyber-input text-center" id="ref" min="2" max="8" value="6" onchange="updateDerivedStats()" title="Reflexos - Velocidade de reação e coordenação" data-bs-toggle="tooltip">
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box">
+                                <button class="btn btn-outline-primary roll-btn" onclick="rollStat('dex')" title="Rolar teste">🎲</button>
+                                <label class="form-label">DEX</label>
+                                <input type="number" class="form-control cyber-input text-center" id="dex" min="2" max="8" value="6" onchange="updateDerivedStats()" title="Destreza - Agilidade e precisão manual" data-bs-toggle="tooltip">
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box">
+                                <button class="btn btn-outline-primary roll-btn" onclick="rollStat('tech')" title="Rolar teste">🎲</button>
+                                <label class="form-label">TECH</label>
+                                <input type="number" class="form-control cyber-input text-center" id="tech" min="2" max="8" value="6" onchange="updateDerivedStats()" title="Técnica - Habilidade com tecnologia" data-bs-toggle="tooltip">
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box">
+                                <button class="btn btn-outline-primary roll-btn" onclick="rollStat('cool')" title="Rolar teste">🎲</button>
+                                <label class="form-label">COOL</label>
+                                <input type="number" class="form-control cyber-input text-center" id="cool" min="2" max="8" value="6" onchange="updateDerivedStats()" title="Sangue Frio - Controle emocional e liderança" data-bs-toggle="tooltip">
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box">
+                                <button class="btn btn-outline-primary roll-btn" onclick="rollStat('will')" title="Rolar teste">🎲</button>
+                                <label class="form-label">WILL</label>
+                                <input type="number" class="form-control cyber-input text-center" id="will" min="2" max="8" value="6" onchange="updateDerivedStats()" title="Força de Vontade - Determinação mental" data-bs-toggle="tooltip">
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box">
+                                <button class="btn btn-outline-primary roll-btn" onclick="rollStat('luck')" title="Rolar teste">🎲</button>
+                                <label class="form-label">LUCK</label>
+                                <input type="number" class="form-control cyber-input text-center" id="luck" min="2" max="8" value="6" onchange="updateDerivedStats()" title="Sorte - Fatores aleatórios favoráveis" data-bs-toggle="tooltip">
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box">
+                                <button class="btn btn-outline-primary roll-btn" onclick="rollStat('move')" title="Rolar teste">🎲</button>
+                                <label class="form-label">MOVE</label>
+                                <input type="number" class="form-control cyber-input text-center" id="move" min="2" max="8" value="6" onchange="updateDerivedStats()" title="Movimento - Velocidade de deslocamento" data-bs-toggle="tooltip">
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box">
+                                <button class="btn btn-outline-primary roll-btn" onclick="rollStat('body')" title="Rolar teste">🎲</button>
+                                <label class="form-label">BODY</label>
+                                <input type="number" class="form-control cyber-input text-center" id="body" min="2" max="8" value="6" onchange="updateDerivedStats()" title="Físico - Força e resistência corporal" data-bs-toggle="tooltip">
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box">
+                                <button class="btn btn-outline-primary roll-btn" onclick="rollStat('emp')" title="Rolar teste">🎲</button>
+                                <label class="form-label">EMP</label>
+                                <input type="number" class="form-control cyber-input text-center" id="emp" min="2" max="8" value="6" onchange="updateDerivedStats()" title="Empatia - Conexão humana e humanidade" data-bs-toggle="tooltip">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estatísticas Derivadas -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="cyber-card p-3">
+                    <h4><i class="bi bi-heart-pulse"></i> Saúde</h4>
+                    <div class="mb-3">
+                        <label class="form-label">Vida Física</label>
+                        <div class="health-bar mb-1">
+                            <div class="health-fill health-physical" id="physicalHealthBar"></div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <input type="number" class="form-control cyber-input" id="currentPhysicalHealth" style="width: 60px;" onchange="updateHealthBars()">
+                            <span>/</span>
+                            <span id="maxPhysicalHealth">40</span>
+                        </div>
+                        <div class="mt-2">
+                            <button class="btn btn-outline-danger btn-sm" onclick="takeDamage('Physical', 1)">-1</button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="takeDamage('Physical', 5)">-5</button>
+                            <button class="btn btn-outline-success btn-sm" onclick="heal('Physical', 1)">+1</button>
+                            <button class="btn btn-outline-success btn-sm" onclick="heal('Physical', 5)">+5</button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Vida Mental</label>
+                        <div class="health-bar mb-1">
+                            <div class="health-fill health-mental" id="mentalHealthBar"></div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <input type="number" class="form-control cyber-input" id="currentMentalHealth" style="width: 60px;" onchange="updateHealthBars()">
+                            <span>/</span>
+                            <span id="maxMentalHealth">40</span>
+                        </div>
+                        <div class="mt-2">
+                            <button class="btn btn-outline-danger btn-sm" onclick="takeDamage('Mental', 1)">-1</button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="takeDamage('Mental', 5)">-5</button>
+                            <button class="btn btn-outline-success btn-sm" onclick="heal('Mental', 1)">+1</button>
+                            <button class="btn btn-outline-success btn-sm" onclick="heal('Mental', 5)">+5</button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Humanidade</label>
+                        <div class="d-flex align-items-center">
+                            <input type="number" class="form-control cyber-input me-2" id="humanity" min="0" max="80" value="60" style="width: 80px;">
+                            <small class="text-muted">/ 80</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="cyber-card p-3">
+                    <h4><i class="bi bi-shield-check"></i> Defesas & Movimento</h4>
+                    <div class="row">
+                        <div class="col-6 mb-2">
+                            <label class="form-label">Iniciativa</label>
+                            <input type="number" class="form-control cyber-input text-center" id="initiative" readonly>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <label class="form-label">Velocidade (m)</label>
+                            <input type="number" class="form-control cyber-input text-center" id="speed" readonly>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <label class="form-label">Corrida (m)</label>
+                            <input type="number" class="form-control cyber-input text-center" id="run" readonly>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <label class="form-label">Salto (m)</label>
+                            <input type="number" class="form-control cyber-input text-center" id="leap" readonly>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <label class="form-label">Limite de Carga</label>
+                            <input type="number" class="form-control cyber-input text-center" id="carryLimit" readonly>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <label class="form-label">Resistência</label>
+                            <input type="number" class="form-control cyber-input text-center" id="endurance" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Habilidades -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="cyber-card p-3">
+                    <h3><i class="bi bi-gear"></i> Habilidades</h3>
+                    <div class="row" id="skills-container">
+                        <!-- Habilidades serão geradas dinamicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cyberware e Implantes -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="cyber-card p-3">
+                    <h3><i class="bi bi-cpu-fill"></i> Cyberware & Implantes</h3>
+                    <div class="mb-3">
+                        <button class="btn cyber-btn btn-sm" onclick="addCyberware()">
+                            <i class="bi bi-plus"></i> Adicionar Cyberware
+                        </button>
+                        <button class="btn btn-outline-info btn-sm ms-2" onclick="showCyberwareLibrary()">
+                            <i class="bi bi-book"></i> Biblioteca
+                        </button>
+                    </div>
+                    <div id="cyberware-list">
+                        <!-- Cyberware será listado aqui -->
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Total de Humanidade Perdida</label>
+                            <input type="number" class="form-control cyber-input" id="humanityLoss" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">EMP Atual (após cyberware)</label>
+                            <input type="number" class="form-control cyber-input" id="currentEmp" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Armas -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="cyber-card p-3">
+                    <h3><i class="bi bi-crosshair2"></i> Armas</h3>
+                    <div class="mb-3">
+                        <button class="btn cyber-btn btn-sm" onclick="addWeapon()">
+                            <i class="bi bi-plus"></i> Adicionar Arma
+                        </button>
+                        <button class="btn btn-outline-info btn-sm ms-2" onclick="showWeaponLibrary()">
+                            <i class="bi bi-book"></i> Biblioteca
+                        </button>
+                    </div>
+                    <div id="weapons-list">
+                        <!-- Armas serão listadas aqui -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Equipamentos -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="cyber-card p-3">
+                    <h3><i class="bi bi-tools"></i> Equipamentos</h3>
+                    <div class="mb-3">
+                        <button class="btn cyber-btn btn-sm" onclick="addEquipment()">
+                            <i class="bi bi-plus"></i> Adicionar Item
+                        </button>
+                        <div class="mt-2">
+                            <label class="form-label">Eurodólares</label>
+                            <input type="number" class="form-control cyber-input" id="money" min="0" value="0" style="width: 120px;">
+                        </div>
+                    </div>
+                    <div id="equipment-list">
+                        <!-- Equipamentos serão listados aqui -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notas e Background -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="cyber-card p-3">
+                    <h3><i class="bi bi-journal-text"></i> Background & Notas</h3>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">História Pessoal</label>
+                            <textarea class="form-control cyber-input" id="backstory" rows="5" placeholder="História do personagem..."></textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Notas do Jogador</label>
+                            <textarea class="form-control cyber-input" id="notes" rows="5" placeholder="Notas gerais..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">Valor Mais Importante</label>
+                            <input type="text" class="form-control cyber-input" id="mostImportantValue" placeholder="Ex: Família">
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">O Que Mais Valoriza</label>
+                            <input type="text" class="form-control cyber-input" id="mostValuedPossession" placeholder="Ex: Foto antiga">
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">Relacionamento</label>
+                            <input type="text" class="form-control cyber-input" id="relationships" placeholder="Ex: Irmã perdida">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Cyberware Library -->
+    <div class="modal fade" id="cyberwareModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Biblioteca de Cyberware</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="cyberware-library">
+                    <!-- Biblioteca será carregada aqui -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Weapon Library -->
+    <div class="modal fade" id="weaponModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Biblioteca de Armas</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="weapon-library">
+                    <!-- Biblioteca será carregada aqui -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container para resultados de dados -->
+    <div id="dice-results"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Variáveis globais para controle do sistema
+        let characters = [];
+        let currentCharacterId = null;
+        let equipmentCounter = 0;
+        let weaponCounter = 0;
+        let cyberwareCounter = 0;
+
+        // Lista de habilidades do Cyberpunk Red
+        const skills = {
+            'Concentração': 'will',
+            'Dedução': 'int',
+            'Educação': 'int',
+            'Idioma': 'int',
+            'Conhecimentos Locais': 'int',
+            'Ciência': 'int',
+            'Tática': 'int',
+            'Primeiros Socorros': 'tech',
+            'Falsificação': 'tech',
+            'Eletrônica': 'tech',
+            'Criptografia': 'int',
+            'Fotografia': 'tech',
+            'Condução': 'ref',
+            'Pilotagem': 'ref',
+            'Arma de Fogo': 'ref',
+            'Arco': 'ref',
+            'Autocarregamento': 'ref',
+            'Armas Pesadas': 'ref',
+            'Briga': 'dex',
+            'Arma Branca': 'dex',
+            'Artes Marciais': 'dex',
+            'Evasão': 'dex',
+            'Atletismo': 'dex',
+            'Contorcionismo': 'dex',
+            'Dança': 'dex',
+            'Resistência': 'will',
+            'Jogatina': 'int',
+            'Intimidação': 'will',
+            'Persuasão': 'cool',
+            'Atuação': 'cool',
+            'Instrumento': 'emp',
+            'Streetwise': 'cool',
+            'Furtividade': 'dex',
+            'Percepção': 'int',
+            'Rastreamento': 'int',
+            'Negociação': 'cool',
+            'Conversa': 'emp',
+            'Empatia Humana': 'emp',
+            'Sedução': 'cool',
+            'Tortura': 'cool',
+            'Interrogatório': 'cool',
+            'Estilo Pessoal': 'cool'
+        };
+
+        // Biblioteca de Cyberware
+        const cyberwareLibrary = {
+            'Neurais': [
+                { name: 'Interface Plug', cost: 500, humanity: 1, description: 'Permite conexão direta com sistemas' },
+                { name: 'Chipware Socket', cost: 500, humanity: 1, description: 'Slot para chips de habilidade' },
+                { name: 'Neural Link', cost: 1000, humanity: 1, description: 'Link neural básico' },
+                { name: 'Pain Editor', cost: 500, humanity: 2, description: 'Ignora penalidades de ferimentos' },
+                { name: 'Sandevistan', cost: 5000, humanity: 3, description: 'Acelera reflexos em combate' },
+                { name: 'Kerenzikov', cost: 3000, humanity: 2, description: 'Melhora tempo de reação' }
+            ],
+            'Oculares': [
+                { name: 'Cybereyes Basic', cost: 500, humanity: 1, description: 'Olhos cibernéticos básicos' },
+                { name: 'Cybereyes Advanced', cost: 1000, humanity: 2, description: 'Olhos com zoom e visão noturna' },
+                { name: 'Targeting Scope', cost: 500, humanity: 1, description: '+1 em testes de mira' },
+                { name: 'Low Light', cost: 100, humanity: 0, description: 'Visão em pouca luz' },
+                { name: 'Infrared', cost: 200, humanity: 0, description: 'Visão infravermelha' },
+                { name: 'Anti-Dazzle', cost: 200, humanity: 0, description: 'Proteção contra luz intensa' }
+            ],
+            'Auditivos': [
+                { name: 'Cyberaudio Suite', cost: 500, humanity: 1, description: 'Sistema de áudio cibernético' },
+                { name: 'Enhanced Hearing', cost: 100, humanity: 0, description: '+2 em testes de percepção auditiva' },
+                { name: 'Radio Communicator', cost: 100, humanity: 0, description: 'Comunicação por rádio' },
+                { name: 'Sound Editor', cost: 200, humanity: 0, description: 'Filtra sons específicos' }
+            ],
+            'Extremidades': [
+                { name: 'Cyberarm', cost: 2500, humanity: 2, description: 'Braço cibernético' },
+                { name: 'Cyberleg', cost: 2000, humanity: 2, description: 'Perna cibernética' },
+                { name: 'Big Knucks', cost: 100, humanity: 0, description: 'Soco-inglês implantado' },
+                { name: 'Rippers', cost: 200, humanity: 1, description: 'Lâminas retráteis' },
+                { name: 'Scratchers', cost: 200, humanity: 1, description: 'Garras retráteis' },
+                { name: 'Wolvers', cost: 500, humanity: 2, description: 'Lâminas longas retráteis' }
+            ],
+            'Corpo': [
+                { name: 'Subdermal Armor', cost: 5000, humanity: 3, description: 'Armadura subcutânea' },
+                { name: 'Skinweave', cost: 1000, humanity: 1, description: 'Tecido balístico na pele' },
+                { name: 'Muscle & Bone Lace', cost: 3000, humanity: 2, description: '+2 BODY' },
+                { name: 'Bone Density', cost: 1000, humanity: 1, description: '+1 dano corpo-a-corpo' },
+                { name: 'Gills', cost: 500, humanity: 1, description: 'Respiração aquática' },
+                { name: 'Enhanced Antibodies', cost: 500, humanity: 1, description: 'Resistência a doenças' }
+            ]
+        };
+
+        // Biblioteca de Armas
+        const weaponLibrary = {
+            'Corpo a Corpo': [
+                { name: 'Punho', skill: 'Briga', damage: '1d6', rof: '2', range: 'Corpo', cost: 0, description: 'Ataque desarmado' },
+                { name: 'Faca', skill: 'Arma Branca', damage: '1d6', rof: '2', range: 'Corpo', cost: 20, description: 'Faca simples' },
+                { name: 'Machado', skill: 'Arma Branca', damage: '3d6', rof: '1', range: 'Corpo', cost: 20, description: 'Machado de mão' },
+                { name: 'Katana', skill: 'Arma Branca', damage: '2d6', rof: '2', range: 'Corpo', cost: 500, description: 'Espada japonesa' },
+                { name: 'Bastão', skill: 'Arma Branca', damage: '1d6', rof: '2', range: 'Corpo', cost: 10, description: 'Bastão de madeira' },
+                { name: 'Taco de Baseball', skill: 'Arma Branca', damage: '2d6', rof: '1', range: 'Corpo', cost: 50, description: 'Taco esportivo' }
+            ],
+            'Pistolas': [
+                { name: 'Medium Pistol', skill: 'Arma de Fogo', damage: '2d6', rof: '2', range: '50m', ammo: 12, cost: 100, description: 'Pistola média padrão' },
+                { name: 'Heavy Pistol', skill: 'Arma de Fogo', damage: '3d6', rof: '1', range: '50m', ammo: 8, cost: 500, description: 'Pistola pesada' },
+                { name: 'Very Heavy Pistol', skill: 'Arma de Fogo', damage: '4d6', rof: '1', range: '50m', ammo: 6, cost: 1000, description: 'Pistola muito pesada' },
+                { name: 'Light Pistol', skill: 'Arma de Fogo', damage: '1d6', rof: '2', range: '50m', ammo: 16, cost: 50, description: 'Pistola leve' }
+            ],
+            'SMGs': [
+                { name: 'Heavy SMG', skill: 'Arma de Fogo', damage: '2d6', rof: '1/25', range: '150m', ammo: 40, cost: 500, description: 'Submetralhadora pesada' },
+                { name: 'Very Heavy SMG', skill: 'Arma de Fogo', damage: '3d6', rof: '1/20', range: '150m', ammo: 30, cost: 1000, description: 'SMG muito pesada' },
+                { name: 'Medium SMG', skill: 'Arma de Fogo', damage: '1d6', rof: '1/30', range: '150m', ammo: 32, cost: 100, description: 'SMG média' }
+            ],
+            'Rifles': [
+                { name: 'Assault Rifle', skill: 'Arma de Fogo', damage: '5d6', rof: '1/30', range: '400m', ammo: 25, cost: 500, description: 'Fuzil de assalto' },
+                { name: 'Sniper Rifle', skill: 'Arma de Fogo', damage: '4d6', rof: '1', range: '800m', ammo: 4, cost: 500, description: 'Rifle de precisão' },
+                { name: 'Hunting Rifle', skill: 'Arma de Fogo', damage: '4d6', rof: '1', range: '450m', ammo: 5, cost: 500, description: 'Rifle de caça' }
+            ],
+            'Shotguns': [
+                { name: 'Medium Shotgun', skill: 'Arma de Fogo', damage: '5d6', rof: '1', range: '50m', ammo: 4, cost: 500, description: 'Shotgun padrão' },
+                { name: 'Heavy Shotgun', skill: 'Arma de Fogo', damage: '6d6', rof: '1', range: '50m', ammo: 2, cost: 1000, description: 'Shotgun pesada' }
+            ],
+            'Armas Pesadas': [
+                { name: 'Grenade Launcher', skill: 'Armas Pesadas', damage: '6d6', rof: '1', range: '225m', ammo: 1, cost: 500, description: 'Lança-granadas' },
+                { name: 'Rocket Launcher', skill: 'Armas Pesadas', damage: '8d6', rof: '1', range: '350m', ammo: 1, cost: 1000, description: 'Lança-foguetes' }
+            ]
+        };
+
+        // Sistema de rolagem de dados
+        function rollDice(sides, count = 1) {
+            let total = 0;
+            let rolls = [];
+            for (let i = 0; i < count; i++) {
+                const roll = Math.floor(Math.random() * sides) + 1;
+                rolls.push(roll);
+                total += roll;
+            }
+            return { total, rolls };
+        }
+
+        // Mostra resultado de dado na tela
+        function showDiceResult(title, result, details = '') {
+            const container = document.getElementById('dice-results');
+            const div = document.createElement('div');
+            div.className = 'dice-result alert alert-info alert-dismissible fade show';
+            div.innerHTML = `
+                <strong>${title}</strong><br>
+                Resultado: ${result.total}<br>
+                Dados: [${result.rolls.join(', ')}]<br>
+                ${details}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            container.appendChild(div);
+            
+            // Remove automaticamente após 10 segundos
+            setTimeout(() => {
+                if (div.parentNode) {
+                    div.remove();
+                }
+            }, 10000);
+        }
+
+        // Rola teste de atributo
+        function rollStat(statName) {
+            const statValue = parseInt(document.getElementById(statName).value) || 6;
+            const roll = rollDice(10);
+            const total = statValue + roll.total;
+            
+            const statNames = {
+                'int': 'Inteligência',
+                'ref': 'Reflexos', 
+                'dex': 'Destreza',
+                'tech': 'Técnica',
+                'cool': 'Sangue Frio',
+                'will': 'Força de Vontade',
+                'luck': 'Sorte',
+                'move': 'Movimento',
+                'body': 'Físico',
+                'emp': 'Empatia'
+            };
+            
+            let success = '';
+            if (total >= 17) success = ' - Sucesso Crítico!';
+            else if (total >= 13) success = ' - Sucesso!';
+            else if (total >= 9) success = ' - Sucesso Parcial';
+            else success = ' - Falha';
+            
+            showDiceResult(
+                `Teste de ${statNames[statName]}`,
+                { total, rolls: [roll.total] },
+                `${statNames[statName]}: ${statValue} + 1d10: ${roll.total} = ${total}${success}`
+            );
+        }
+
+        // Rola teste de habilidade
+        function rollSkillTest(skillName) {
+            const skillElement = document.getElementById('skill_' + skillName.replace(/\s/g, '_'));
+            const skillLevel = parseInt(skillElement?.value) || 0;
+            const statName = skills[skillName];
+            const statValue = parseInt(document.getElementById(statName)?.value) || 6;
+            
+            const roll = rollDice(10);
+            const total = roll.total + skillLevel + statValue;
+            
+            let success = '';
+            if (total >= 17) success = ' - Sucesso Crítico!';
+            else if (total >= 13) success = ' - Sucesso!';
+            else if (total >= 9) success = ' - Sucesso Parcial';
+            else success = ' - Falha';
+            
+            showDiceResult(
+                `Teste de ${skillName}`,
+                { total, rolls: [roll.total] },
+                `Rolagem: ${roll.total} + Habilidade: ${skillLevel} + ${statName.toUpperCase()}: ${statValue} = ${total}${success}`
+            );
+        }
+
+        // Rola iniciativa
+        function rollInitiative() {
+            const ref = parseInt(document.getElementById('ref').value) || 6;
+            const roll = rollDice(10);
+            const initiative = ref + roll.total;
+            
+            showDiceResult(
+                'Iniciativa',
+                { total: initiative, rolls: [roll.total] },
+                `REF: ${ref} + 1d10: ${roll.total} = ${initiative}`
+            );
+            
+            return initiative;
+        }
+
+        // Rola dano de arma
+        function rollWeaponDamage(weaponId) {
+            const weapon = document.getElementById(weaponId);
+            const damageInput = weapon.querySelector('.weapon-damage');
+            const damageFormula = damageInput.value;
+            
+            if (!damageFormula) {
+                alert('Fórmula de dano não definida!');
+                return;
+            }
+            
+            // Parse da fórmula (ex: "2d6", "3d6+2")
+            const match = damageFormula.match(/(\d+)d(\d+)(\+\d+)?/);
+            if (!match) {
+                alert('Fórmula de dano inválida!');
+                return;
+            }
+            
+            const diceCount = parseInt(match[1]);
+            const diceSides = parseInt(match[2]);
+            const bonus = match[3] ? parseInt(match[3]) : 0;
+            
+            const roll = rollDice(diceSides, diceCount);
+            const total = roll.total + bonus;
+            
+            const weaponName = weapon.querySelector('.weapon-name').value || 'Arma';
+            
+            let bonusText = bonus > 0 ? ` + ${bonus}` : bonus < 0 ? ` - ${Math.abs(bonus)}` : '';
+            
+            showDiceResult(
+                `Dano - ${weaponName}`,
+                { total, rolls: roll.rolls },
+                `${diceCount}d${diceSides}${bonusText} = ${total} pontos de dano`
+            );
+        }
+
+        // Tabela de falhas críticas
+        function rollFumbleTable() {
+            const roll = rollDice(10);
+            const fumbleResults = [
+                'Arma trava - gaste 1 ação para destravar',
+                'Você tropeça e cai no chão',
+                'Você acerta o alvo errado (se houver)',
+                'Arma quebra e fica inutilizada',
+                'Você se fere (1d6 de dano)',
+                'Munição acaba inesperadamente',
+                'Você perde o equilíbrio (-2 na próxima ação)',
+                'Equipamento cai e fica fora de alcance',
+                'Você fica atordoado por 1 turno',
+                'Role novamente duas vezes e aplique ambos'
+            ];
+            
+            const result = fumbleResults[roll.total - 1];
+            
+            showDiceResult(
+                'Tabela de Falha Crítica',
+                roll,
+                `Resultado: ${result}`
+            );
+        }
+
+        // Rola ação de Netrunning
+        function rollNetAction(action) {
+            const interfaceLevel = parseInt(document.getElementById('interface-level').value) || 0;
+            const roll = rollDice(10);
+            const total = interfaceLevel + roll.total;
+            
+            const actionDescriptions = {
+                'Backdoor': 'Criar acesso não autorizado',
+                'Cloak': 'Esconder programa ou runner',
+                'Control': 'Assumir controle de sistema',
+                'EyeDee': 'Identificar programas/sistemas',
+                'Pathfinder': 'Encontrar caminho na NET',
+                'Scanner': 'Detectar programas hostis',
+                'Slide': 'Mover-se silenciosamente',
+                'Virus': 'Instalar programa malicioso',
+                'Zap': 'Atacar programa/runner'
+            };
+            
+            let success = '';
+            if (total >= 17) success = ' - Sucesso Crítico!';
+            else if (total >= 13) success = ' - Sucesso!';
+            else if (total >= 9) success = ' - Sucesso Parcial';
+            else success = ' - Falha';
+            
+            showDiceResult(
+                `${action} - ${actionDescriptions[action]}`,
+                { total, rolls: [roll.total] },
+                `Interface: ${interfaceLevel} + 1d10: ${roll.total} = ${total}${success}`
+            );
+        }
+
+        /**
+         * Inicializa o sistema ao carregar a página
+         */
+        function initSystem() {
+            loadCharacters();
+            generateSkills();
+            updateDerivedStats();
+            
+            // Se não há personagens, cria um novo
+            if (characters.length === 0) {
+                createNewCharacter();
+            } else {
+                loadCharacter(characters[0].id);
+            }
+        }
+
+        /**
+         * Carrega os personagens salvos do localStorage
+         */
+        function loadCharacters() {
+            const saved = localStorage.getItem('cyberpunk_characters');
+            if (saved) {
+                characters = JSON.parse(saved);
+            }
+        }
+
+        /**
+         * Salva os personagens no localStorage
+         */
+        function saveCharactersToStorage() {
+            localStorage.setItem('cyberpunk_characters', JSON.stringify(characters));
+        }
+
+        /**
+         * Cria um novo personagem
+         */
+        function createNewCharacter() {
+            const newId = Date.now().toString();
+            const newCharacter = {
+                id: newId,
+                name: 'Novo Personagem',
+                role: '',
+                roleLevel: 1,
+                age: 25,
+                improvementPoints: 0,
+                culturalOrigin: '',
+                personality: '',
+                stats: {
+                    int: 6, ref: 6, dex: 6, tech: 6, cool: 6,
+                    will: 6, luck: 6, move: 6, body: 6, emp: 6
+                },
+                skills: {},
+                equipment: [],
+                weapons: [],
+                cyberware: [],
+                health: {
+                    physical: { current: 40, max: 40 },
+                    mental: { current: 40, max: 40 }
+                },
+                humanity: 60,
+                money: 0,
+                armor: {
+                    head: 0, body: 0, arms: 0, legs: 0
+                },
+                backstory: '',
+                notes: '',
+                mostImportantValue: '',
+                mostValuedPossession: '',
+                relationships: '',
+                wounds: []
+            };
+            
+            characters.push(newCharacter);
+            saveCharactersToStorage();
+            loadCharacter(newId);
+            showSection('character');
+        }
+
+        /**
+         * Carrega um personagem específico na ficha
+         */
+        function loadCharacter(id) {
+            const character = characters.find(c => c.id === id);
+            if (!character) return;
+
+            currentCharacterId = id;
+            
+            // Carrega informações básicas
+            document.getElementById('characterName').value = character.name || '';
+            document.getElementById('role').value = character.role || '';
+            document.getElementById('roleLevel').value = character.roleLevel || 1;
+            document.getElementById('age').value = character.age || 25;
+            document.getElementById('improvementPoints').value = character.improvementPoints || 0;
+            document.getElementById('culturalOrigin').value = character.culturalOrigin || '';
+            document.getElementById('personality').value = character.personality || '';
+            
+            // Carrega estatísticas
+            Object.keys(character.stats).forEach(stat => {
+                const element = document.getElementById(stat);
+                if (element) element.value = character.stats[stat];
+            });
+            
+            // Carrega habilidades
+            Object.keys(character.skills || {}).forEach(skill => {
+                const element = document.getElementById('skill_' + skill.replace(/\s/g, '_'));
+                if (element) element.value = character.skills[skill];
+            });
+            
+            // Carrega saúde
+            if (character.health) {
+                document.getElementById('currentPhysicalHealth').value = character.health.physical.current;
+                document.getElementById('currentMentalHealth').value = character.health.mental.current;
+            }
+            
+            // Carrega humanidade e dinheiro
+            document.getElementById('humanity').value = character.humanity || 60;
+            document.getElementById('money').value = character.money || 0;
+            
+            // Carrega armadura
+            if (character.armor) {
+                document.getElementById('armor-head').value = character.armor.head || 0;
+                document.getElementById('armor-body').value = character.armor.body || 0;
+                document.getElementById('armor-arms').value = character.armor.arms || 0;
+                document.getElementById('armor-legs').value = character.armor.legs || 0;
+            }
+            
+            // Carrega background
+            document.getElementById('backstory').value = character.backstory || '';
+            document.getElementById('notes').value = character.notes || '';
+            document.getElementById('mostImportantValue').value = character.mostImportantValue || '';
+            document.getElementById('mostValuedPossession').value = character.mostValuedPossession || '';
+            document.getElementById('relationships').value = character.relationships || '';
+            
+            // Carrega equipamentos, armas e cyberware
+            loadEquipment(character.equipment || []);
+            loadWeapons(character.weapons || []);
+            loadCyberware(character.cyberware || []);
+            
+            updateDerivedStats();
+            updateCharactersList();
+        }
+
+        /**
+         * Salva o personagem atual
+         */
+        function saveCharacter() {
+            if (!currentCharacterId) return;
+            
+            const character = characters.find(c => c.id === currentCharacterId);
+            if (!character) return;
+            
+            // Salva informações básicas
+            character.name = document.getElementById('characterName').value;
+            character.role = document.getElementById('role').value;
+            character.roleLevel = parseInt(document.getElementById('roleLevel').value);
+            character.age = parseInt(document.getElementById('age').value);
+            character.improvementPoints = parseInt(document.getElementById('improvementPoints').value);
+            character.culturalOrigin = document.getElementById('culturalOrigin').value;
+            character.personality = document.getElementById('personality').value;
+            
+            // Salva estatísticas
+            Object.keys(character.stats).forEach(stat => {
+                const element = document.getElementById(stat);
+                if (element) character.stats[stat] = parseInt(element.value);
+            });
+            
+            // Salva habilidades
+            character.skills = {};
+            Object.keys(skills).forEach(skill => {
+                const element = document.getElementById('skill_' + skill.replace(/\s/g, '_'));
+                if (element && element.value) {
+                    character.skills[skill] = parseInt(element.value);
+                }
+            });
+            
+            // Salva saúde
+            character.health = {
+                physical: {
+                    current: parseInt(document.getElementById('currentPhysicalHealth').value),
+                    max: parseInt(document.getElementById('maxPhysicalHealth').textContent)
+                },
+                mental: {
+                    current: parseInt(document.getElementById('currentMentalHealth').value),
+                    max: parseInt(document.getElementById('maxMentalHealth').textContent)
+                }
+            };
+            
+            // Salva humanidade e dinheiro
+            character.humanity = parseInt(document.getElementById('humanity').value);
+            character.money = parseInt(document.getElementById('money').value);
+            
+            // Salva armadura
+            character.armor = {
+                head: parseInt(document.getElementById('armor-head').value),
+                body: parseInt(document.getElementById('armor-body').value),
+                arms: parseInt(document.getElementById('armor-arms').value),
+                legs: parseInt(document.getElementById('armor-legs').value)
+            };
+            
+            // Salva background
+            character.backstory = document.getElementById('backstory').value;
+            character.notes = document.getElementById('notes').value;
+            character.mostImportantValue = document.getElementById('mostImportantValue').value;
+            character.mostValuedPossession = document.getElementById('mostValuedPossession').value;
+            character.relationships = document.getElementById('relationships').value;
+            
+            // Salva equipamentos, armas e cyberware
+            character.equipment = getCurrentEquipment();
+            character.weapons = getCurrentWeapons();
+            character.cyberware = getCurrentCyberware();
+            
+            saveCharactersToStorage();
+            
+            // Feedback visual
+            const btn = event?.target;
+            if (btn) {
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-check"></i> Salvo!';
+                btn.classList.add('btn-success');
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('btn-success');
+                }, 2000);
+            }
+        }
+
+        /**
+         * Gera as habilidades na interface
+         */
+        function generateSkills() {
+            const container = document.getElementById('skills-container');
+            container.innerHTML = '';
+            
+            Object.keys(skills).forEach(skill => {
+                const col = document.createElement('div');
+                col.className = 'col-md-4 col-sm-6 mb-2';
+                
+                col.innerHTML = `
+                    <div class="skill-row d-flex align-items-center">
+                        <label class="form-label me-2" style="min-width: 120px; font-size: 0.9em;">${skill}</label>
+                        <input type="number" class="form-control cyber-input text-center me-2" 
+                               id="skill_${skill.replace(/\s/g, '_')}" 
+                               min="0" max="10" value="0" 
+                               style="width: 60px;">
+                        <small class="text-muted me-2" style="min-width: 45px;">(${skills[skill].toUpperCase()})</small>
+                        <button class="btn btn-outline-primary skill-roll-btn" onclick="rollSkillTest('${skill}')" title="Rolar teste">
+                            🎲
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(col);
+            });
+        }
+
+        /**
+         * Atualiza as estatísticas derivadas baseadas nas regras do Cyberpunk Red
+         */
+        function updateDerivedStats() {
+            // Obtém os valores das estatísticas
+            const ref = parseInt(document.getElementById('ref').value) || 6;
+            const move = parseInt(document.getElementById('move').value) || 6;
+            const will = parseInt(document.getElementById('will').value) || 6;
+            const body = parseInt(document.getElementById('body').value) || 6;
+            const emp = parseInt(document.getElementById('emp').value) || 6;
+            
+            // Calcula estatísticas derivadas
+            const speed = move * 3; // MOVE x 3 metros
+            const run = move * 6; // MOVE x 6 metros  
+            const leap = Math.floor(run / 4); // Corrida / 4
+            const carryLimit = body * 10; // BODY x 10 kg
+            const endurance = body + will; // BODY + WILL
+            
+            // Calcula vida máxima
+            const maxPhysical = (body * 5) + 10; // (BODY x 5) + 10
+            const maxMental = (will * 5) + 10; // (WILL x 5) + 10
+            
+            // Atualiza os campos
+            document.getElementById('initiative').value = ref; // Base da iniciativa
+            document.getElementById('speed').value = speed;
+            document.getElementById('run').value = run;
+            document.getElementById('leap').value = leap;
+            document.getElementById('carryLimit').value = carryLimit;
+            document.getElementById('endurance').value = endurance;
+            document.getElementById('maxPhysicalHealth').textContent = maxPhysical;
+            document.getElementById('maxMentalHealth').textContent = maxMental;
+            
+            // Atualiza valores atuais se estão vazios
+            const currentPhysical = document.getElementById('currentPhysicalHealth');
+            const currentMental = document.getElementById('currentMentalHealth');
+            
+            if (!currentPhysical.value) currentPhysical.value = maxPhysical;
+            if (!currentMental.value) currentMental.value = maxMental;
+            
+            updateHealthBars();
+            updateHumanityLoss();
+        }
+
+        /**
+         * Atualiza as barras de vida
+         */
+        function updateHealthBars() {
+            const currentPhysical = parseInt(document.getElementById('currentPhysicalHealth').value) || 0;
+            const maxPhysical = parseInt(document.getElementById('maxPhysicalHealth').textContent) || 1;
+            const currentMental = parseInt(document.getElementById('currentMentalHealth').value) || 0;
+            const maxMental = parseInt(document.getElementById('maxMentalHealth').textContent) || 1;
+            
+            const physicalPercent = (currentPhysical / maxPhysical) * 100;
+            const mentalPercent = (currentMental / maxMental) * 100;
+            
+            document.getElementById('physicalHealthBar').style.width = physicalPercent + '%';
+            document.getElementById('mentalHealthBar').style.width = mentalPercent + '%';
+        }
+
+        /**
+         * Aplica dano à vida física ou mental
+         */
+        function takeDamage(type, amount) {
+            const currentElement = document.getElementById(`current${type}Health`);
+            const current = parseInt(currentElement.value) || 0;
+            const newValue = Math.max(0, current - amount);
+            
+            currentElement.value = newValue;
+            updateHealthBars();
+            
+            // Auto-save após mudança
+            if (currentCharacterId) {
+                setTimeout(saveCharacter, 100);
+            }
+            
+            // Verifica estados críticos
+            if (newValue <= 0) {
+                alert(`ATENÇÃO: ${type === 'Physical' ? 'Vida física' : 'Vida mental'} chegou a zero!`);
+            }
+        }
+
+        /**
+         * Cura vida física ou mental
+         */
+        function heal(type, amount) {
+            const currentElement = document.getElementById(`current${type}Health`);
+            const maxElement = document.getElementById(`max${type}Health`);
+            const current = parseInt(currentElement.value) || 0;
+            const max = parseInt(maxElement.textContent) || 1;
+            const newValue = Math.min(max, current + amount);
+            
+            currentElement.value = newValue;
+            updateHealthBars();
+            
+            // Auto-save após mudança
+            if (currentCharacterId) {
+                setTimeout(saveCharacter, 100);
+            }
+        }
+
+        /**
+         * Adiciona um novo equipamento
+         */
+        function addEquipment() {
+            const container = document.getElementById('equipment-list');
+            const equipmentId = 'equipment_' + (++equipmentCounter);
+            
+            const div = document.createElement('div');
+            div.className = 'row mb-2 align-items-center';
+            div.id = equipmentId;
+            
+            div.innerHTML = `
+                <div class="col-md-4 col-sm-6 mb-1">
+                    <input type="text" class="form-control cyber-input" placeholder="Nome do item">
+                </div>
+                <div class="col-md-2 col-sm-3 mb-1">
+                    <input type="number" class="form-control cyber-input" placeholder="Qtd" min="0">
+                </div>
+                <div class="col-md-5 col-sm-2 mb-1">
+                    <input type="text" class="form-control cyber-input" placeholder="Descrição">
+                </div>
+                <div class="col-md-1 col-sm-1 mb-1">
+                    <button class="btn btn-outline-danger btn-sm" onclick="removeEquipment('${equipmentId}')">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            `;
+            
+            container.appendChild(div);
+        }
+
+        /**
+         * Remove um equipamento
+         */
+        function removeEquipment(equipmentId) {
+            const element = document.getElementById(equipmentId);
+            if (element) element.remove();
+        }
+
+        /**
+         * Carrega equipamentos na interface
+         */
+        function loadEquipment(equipment) {
+            const container = document.getElementById('equipment-list');
+            container.innerHTML = '';
+            equipmentCounter = 0;
+            
+            equipment.forEach(item => {
+                addEquipment();
+                const lastRow = container.lastElementChild;
+                const inputs = lastRow.querySelectorAll('input');
+                inputs[0].value = item.name || '';
+                inputs[1].value = item.quantity || '';
+                inputs[2].value = item.description || '';
+            });
+        }
+
+        /**
+         * Obtém os equipamentos atuais da interface
+         */
+        function getCurrentEquipment() {
+            const equipment = [];
+            const container = document.getElementById('equipment-list');
+            const rows = container.querySelectorAll('.row');
+            
+            rows.forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                if (inputs[0].value.trim()) {
+                    equipment.push({
+                        name: inputs[0].value,
+                        quantity: inputs[1].value,
+                        description: inputs[2].value
+                    });
+                }
+            });
+            
+            return equipment;
+        }
+
+        /**
+         * Adiciona uma nova arma
+         */
+        function addWeapon() {
+            const container = document.getElementById('weapons-list');
+            const weaponId = 'weapon_' + (++weaponCounter);
+            
+            const div = document.createElement('div');
+            div.className = 'weapon-entry';
+            div.id = weaponId;
+            
+            div.innerHTML = `
+                <div class="row align-items-center">
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label">Nome</label>
+                        <input type="text" class="form-control cyber-input weapon-name" placeholder="Nome da arma">
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">Habilidade</label>
+                        <select class="form-control cyber-input weapon-skill">
+                            <option value="Briga">Briga</option>
+                            <option value="Arma Branca">Arma Branca</option>
+                            <option value="Arma de Fogo">Arma de Fogo</option>
+                            <option value="Armas Pesadas">Armas Pesadas</option>
+                            <option value="Arco">Arco</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">Dano</label>
+                        <input type="text" class="form-control cyber-input weapon-damage" placeholder="2d6">
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">ROF</label>
+                        <input type="text" class="form-control cyber-input weapon-rof" placeholder="2">
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">Alcance</label>
+                        <input type="text" class="form-control cyber-input weapon-range" placeholder="50m">
+                    </div>
+                    <div class="col-md-1 mb-2 text-center">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button class="btn btn-outline-primary btn-sm mb-1" onclick="rollWeaponAttack('${weaponId}')" title="Rolar ataque">
+                                🎯
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm mb-1" onclick="rollWeaponDamage('${weaponId}')" title="Rolar dano">
+                                🎲
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="removeWeapon('${weaponId}')" title="Remover">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <textarea class="form-control cyber-input" placeholder="Descrição da arma..." rows="2"></textarea>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(div);
+        }
+
+        /**
+         * Remove uma arma
+         */
+        function removeWeapon(weaponId) {
+            const element = document.getElementById(weaponId);
+            if (element) element.remove();
+        }
+
+        /**
+         * Rola ataque com arma
+         */
+        function rollWeaponAttack(weaponId) {
+            const weapon = document.getElementById(weaponId);
+            const weaponName = weapon.querySelector('.weapon-name').value || 'Arma';
+            const skillName = weapon.querySelector('.weapon-skill').value;
+            
+            // Encontra a habilidade correspondente
+            let skillElement, statName;
+            if (skillName === 'Briga' || skillName === 'Arma Branca') {
+                skillElement = document.getElementById('skill_' + skillName.replace(/\s/g, '_'));
+                statName = skillName === 'Briga' ? 'dex' : 'dex';
+            } else if (skillName === 'Arma de Fogo' || skillName === 'Armas Pesadas' || skillName === 'Arco') {
+                skillElement = document.getElementById('skill_' + skillName.replace(/\s/g, '_'));
+                statName = 'ref';
+            }
+            
+            const skillLevel = parseInt(skillElement?.value) || 0;
+            const statValue = parseInt(document.getElementById(statName)?.value) || 6;
+            
+            const roll = rollDice(10);
+            const total = roll.total + skillLevel + statValue;
+            
+            let success = '';
+            if (total >= 17) success = ' - Sucesso Crítico!';
+            else if (total >= 13) success = ' - Sucesso!';
+            else if (total >= 9) success = ' - Sucesso Parcial';
+            else success = ' - Falha';
+            
+            showDiceResult(
+                `Ataque - ${weaponName}`,
+                { total, rolls: [roll.total] },
+                `${skillName}: ${skillLevel} + ${statName.toUpperCase()}: ${statValue} + 1d10: ${roll.total} = ${total}${success}`
+            );
+        }
+
+        /**
+         * Carrega armas na interface
+         */
+        function loadWeapons(weapons) {
+            const container = document.getElementById('weapons-list');
+            container.innerHTML = '';
+            weaponCounter = 0;
+            
+            weapons.forEach(weapon => {
+                addWeapon();
+                const lastWeapon = container.lastElementChild;
+                lastWeapon.querySelector('.weapon-name').value = weapon.name || '';
+                lastWeapon.querySelector('.weapon-skill').value = weapon.skill || '';
+                lastWeapon.querySelector('.weapon-damage').value = weapon.damage || '';
+                lastWeapon.querySelector('.weapon-rof').value = weapon.rof || '';
+                lastWeapon.querySelector('.weapon-range').value = weapon.range || '';
+                lastWeapon.querySelector('textarea').value = weapon.description || '';
+            });
+        }
+
+        /**
+         * Obtém as armas atuais da interface
+         */
+        function getCurrentWeapons() {
+            const weapons = [];
+            const container = document.getElementById('weapons-list');
+            const weaponDivs = container.querySelectorAll('.weapon-entry');
+            
+            weaponDivs.forEach(weaponDiv => {
+                const name = weaponDiv.querySelector('.weapon-name').value;
+                if (name.trim()) {
+                    weapons.push({
+                        name: name,
+                        skill: weaponDiv.querySelector('.weapon-skill').value,
+                        damage: weaponDiv.querySelector('.weapon-damage').value,
+                        rof: weaponDiv.querySelector('.weapon-rof').value,
+                        range: weaponDiv.querySelector('.weapon-range').value,
+                        description: weaponDiv.querySelector('textarea').value
+                    });
+                }
+            });
+            
+            return weapons;
+        }
+
+        /**
+         * Adiciona um novo cyberware
+         */
+        function addCyberware() {
+            const container = document.getElementById('cyberware-list');
+            const cyberwareId = 'cyberware_' + (++cyberwareCounter);
+            
+            const div = document.createElement('div');
+            div.className = 'cyberware-entry';
+            div.id = cyberwareId;
+            
+            div.innerHTML = `
+                <div class="row align-items-center">
+                    <div class="col-md-4 mb-2">
+                        <label class="form-label">Nome</label>
+                        <input type="text" class="form-control cyber-input cyberware-name" placeholder="Nome do cyberware">
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">Categoria</label>
+                        <select class="form-control cyber-input cyberware-category">
+                            <option value="Neurais">Neurais</option>
+                            <option value="Oculares">Oculares</option>
+                            <option value="Auditivos">Auditivos</option>
+                            <option value="Extremidades">Extremidades</option>
+                            <option value="Corpo">Corpo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">Humanidade</label>
+                        <input type="number" class="form-control cyber-input cyberware-humanity" min="0" max="10" value="1" onchange="updateHumanityLoss()">
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">Custo</label>
+                        <input type="number" class="form-control cyber-input cyberware-cost" min="0" value="500">
+                    </div>
+                    <div class="col-md-1 mb-2">
+                        <label class="form-label">Ativo</label>
+                        <input type="checkbox" class="form-check-input cyberware-active" checked onchange="updateHumanityLoss()">
+                    </div>
+                    <div class="col-md-1 mb-2 text-center">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button class="btn btn-outline-danger btn-sm" onclick="removeCyberware('${cyberwareId}')" title="Remover">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <textarea class="form-control cyber-input" placeholder="Descrição do cyberware..." rows="2"></textarea>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(div);
+            updateHumanityLoss();
+        }
+
+        /**
+         * Remove um cyberware
+         */
+        function removeCyberware(cyberwareId) {
+            const element = document.getElementById(cyberwareId);
+            if (element) {
+                element.remove();
+                updateHumanityLoss();
+            }
+        }
+
+        /**
+         * Carrega cyberware na interface
+         */
+        function loadCyberware(cyberware) {
+            const container = document.getElementById('cyberware-list');
+            container.innerHTML = '';
+            cyberwareCounter = 0;
+            
+            cyberware.forEach(cyber => {
+                addCyberware();
+                const lastCyber = container.lastElementChild;
+                lastCyber.querySelector('.cyberware-name').value = cyber.name || '';
+                lastCyber.querySelector('.cyberware-category').value = cyber.category || '';
+                lastCyber.querySelector('.cyberware-humanity').value = cyber.humanity || 1;
+                lastCyber.querySelector('.cyberware-cost').value = cyber.cost || 500;
+                lastCyber.querySelector('.cyberware-active').checked = cyber.active !== false;
+                lastCyber.querySelector('textarea').value = cyber.description || '';
+            });
+            
+            updateHumanityLoss();
+        }
+
+        /**
+         * Obtém os cyberware atuais da interface
+         */
+        function getCurrentCyberware() {
+            const cyberware = [];
+            const container = document.getElementById('cyberware-list');
+            const cyberwareDivs = container.querySelectorAll('.cyberware-entry');
+            
+            cyberwareDivs.forEach(cyberwareDiv => {
+                const name = cyberwareDiv.querySelector('.cyberware-name').value;
+                if (name.trim()) {
+                    cyberware.push({
+                        name: name,
+                        category: cyberwareDiv.querySelector('.cyberware-category').value,
+                        humanity: parseInt(cyberwareDiv.querySelector('.cyberware-humanity').value),
+                        cost: parseInt(cyberwareDiv.querySelector('.cyberware-cost').value),
+                        active: cyberwareDiv.querySelector('.cyberware-active').checked,
+                        description: cyberwareDiv.querySelector('textarea').value
+                    });
+                }
+            });
+            
+            return cyberware;
+        }
+
+        /**
+         * Atualiza a perda de humanidade total
+         */
+        function updateHumanityLoss() {
+            const container = document.getElementById('cyberware-list');
+            const cyberwareDivs = container.querySelectorAll('.cyberware-entry');
+            let totalLoss = 0;
+            
+            cyberwareDivs.forEach(cyberwareDiv => {
+                const isActive = cyberwareDiv.querySelector('.cyberware-active').checked;
+                if (isActive) {
+                    const humanity = parseInt(cyberwareDiv.querySelector('.cyberware-humanity').value) || 0;
+                    totalLoss += humanity;
+                }
+            });
+            
+            const humanityLossElement = document.getElementById('humanityLoss');
+            const currentEmpElement = document.getElementById('currentEmp');
+            
+            if (humanityLossElement) {
+                humanityLossElement.value = totalLoss;
+            }
+            
+            if (currentEmpElement) {
+                const baseEmp = parseInt(document.getElementById('emp').value) || 6;
+                const empPenalty = Math.floor(totalLoss / 4); // 1 ponto de EMP por 4 de humanidade perdida
+                const currentEmp = Math.max(1, baseEmp - empPenalty);
+                currentEmpElement.value = currentEmp;
+            }
+        }
+
+        /**
+         * Mostra biblioteca de cyberware
+         */
+        function showCyberwareLibrary() {
+            const modal = new bootstrap.Modal(document.getElementById('cyberwareModal'));
+            const container = document.getElementById('cyberware-library');
+            container.innerHTML = '';
+            
+            Object.keys(cyberwareLibrary).forEach(category => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'mb-4';
+                categoryDiv.innerHTML = `<h6 class="text-primary">${category}</h6>`;
+                
+                cyberwareLibrary[category].forEach(cyber => {
+                    const cyberDiv = document.createElement('div');
+                    cyberDiv.className = 'border p-2 mb-2';
+                    cyberDiv.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>${cyber.name}</strong><br>
+                                <small>Humanidade: ${cyber.humanity} | Custo: ${cyber.cost}eb</small><br>
+                                <small class="text-muted">${cyber.description}</small>
+                            </div>
+                            <button class="btn btn-sm cyber-btn" onclick="addCyberwareFromLibrary('${cyber.name}', '${category}', ${cyber.humanity}, ${cyber.cost}, '${cyber.description}')">
+                                Adicionar
+                            </button>
+                        </div>
+                    `;
+                    categoryDiv.appendChild(cyberDiv);
+                });
+                
+                container.appendChild(categoryDiv);
+            });
+            
+            modal.show();
+        }
+
+        /**
+         * Adiciona cyberware da biblioteca
+         */
+        function addCyberwareFromLibrary(name, category, humanity, cost, description) {
+            addCyberware();
+            const container = document.getElementById('cyberware-list');
+            const lastCyber = container.lastElementChild;
+            
+            lastCyber.querySelector('.cyberware-name').value = name;
+            lastCyber.querySelector('.cyberware-category').value = category;
+            lastCyber.querySelector('.cyberware-humanity').value = humanity;
+            lastCyber.querySelector('.cyberware-cost').value = cost;
+            lastCyber.querySelector('textarea').value = description;
+            
+            updateHumanityLoss();
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('cyberwareModal'));
+            modal.hide();
+        }
+
+        /**
+         * Mostra biblioteca de armas
+         */
+        function showWeaponLibrary() {
+            const modal = new bootstrap.Modal(document.getElementById('weaponModal'));
+            const container = document.getElementById('weapon-library');
+            container.innerHTML = '';
+            
+            Object.keys(weaponLibrary).forEach(category => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'mb-4';
+                categoryDiv.innerHTML = `<h6 class="text-primary">${category}</h6>`;
+                
+                weaponLibrary[category].forEach(weapon => {
+                    const weaponDiv = document.createElement('div');
+                    weaponDiv.className = 'border p-2 mb-2';
+                    weaponDiv.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>${weapon.name}</strong><br>
+                                <small>Dano: ${weapon.damage} | ROF: ${weapon.rof} | Alcance: ${weapon.range}</small><br>
+                                <small>Custo: ${weapon.cost}eb | Munição: ${weapon.ammo || 'N/A'}</small><br>
+                                <small class="text-muted">${weapon.description}</small>
+                            </div>
+                            <button class="btn btn-sm cyber-btn" onclick="addWeaponFromLibrary('${weapon.name}', '${weapon.skill}', '${weapon.damage}', '${weapon.rof}', '${weapon.range}', '${weapon.description}')">
+                                Adicionar
+                            </button>
+                        </div>
+                    `;
+                    categoryDiv.appendChild(weaponDiv);
+                });
+                
+                container.appendChild(categoryDiv);
+            });
+            
+            modal.show();
+        }
+
+        /**
+         * Adiciona arma da biblioteca
+         */
+        function addWeaponFromLibrary(name, skill, damage, rof, range, description) {
+            addWeapon();
+            const container = document.getElementById('weapons-list');
+            const lastWeapon = container.lastElementChild;
+            
+            lastWeapon.querySelector('.weapon-name').value = name;
+            lastWeapon.querySelector('.weapon-skill').value = skill;
+            lastWeapon.querySelector('.weapon-damage').value = damage;
+            lastWeapon.querySelector('.weapon-rof').value = rof;
+            lastWeapon.querySelector('.weapon-range').value = range;
+            lastWeapon.querySelector('textarea').value = description;
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('weaponModal'));
+            modal.hide();
+        }
+
+        /**
+         * Adiciona um programa de netrunning
+         */
+        function addProgram() {
+            const container = document.getElementById('programs-list');
+            const programId = 'program_' + Date.now();
+            
+            const div = document.createElement('div');
+            div.className = 'mb-2 p-2 border rounded';
+            div.id = programId;
+            
+            div.innerHTML = `
+                <div class="row align-items-center">
+                    <div class="col-md-5">
+                        <input type="text" class="form-control cyber-input" placeholder="Nome do programa">
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" class="form-control cyber-input" placeholder="Nível" min="1" max="10" value="1">
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" class="form-control cyber-input" placeholder="Tipo (Attacker, Defender, etc.)">
+                    </div>
+                    <div class="col-md-1">
+                        <button class="btn btn-outline-danger btn-sm" onclick="removeProgram('${programId}')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(div);
+        }
+
+        /**
+         * Remove um programa
+         */
+        function removeProgram(programId) {
+            const element = document.getElementById(programId);
+            if (element) element.remove();
+        }
+
+        /**
+         * Adiciona um ferimento
+         */
+        function addWound() {
+            const container = document.getElementById('wounds-tracker');
+            const woundId = 'wound_' + Date.now();
+            
+            const div = document.createElement('div');
+            div.className = 'mb-2 p-2 border rounded';
+            div.id = woundId;
+            
+            div.innerHTML = `
+                <div class="row align-items-center">
+                    <div class="col-md-3">
+                        <select class="form-control cyber-input">
+                            <option value="light">Leve</option>
+                            <option value="serious">Sério</option>
+                            <option value="critical">Crítico</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-control cyber-input">
+                            <option value="head">Cabeça</option>
+                            <option value="body">Corpo</option>
+                            <option value="arms">Braços</option>
+                            <option value="legs">Pernas</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <input type="text" class="form-control cyber-input" placeholder="Descrição do ferimento">
+                    </div>
+                    <div class="col-md-1">
+                        <button class="btn btn-outline-danger btn-sm" onclick="removeWound('${woundId}')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(div);
+        }
+
+        /**
+         * Remove um ferimento
+         */
+        function removeWound(woundId) {
+            const element = document.getElementById(woundId);
+            if (element) element.remove();
+        }
+
+        /**
+         * Atualiza a lista de armas para combate
+         */
+        function updateCombatWeapons() {
+            const weapons = getCurrentWeapons();
+            const container = document.getElementById('combat-weapons');
+            container.innerHTML = '';
+            
+            weapons.forEach((weapon, index) => {
+                const div = document.createElement('div');
+                div.className = 'mb-2 p-2 border rounded';
+                div.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${weapon.name}</strong><br>
+                            <small>Dano: ${weapon.damage} | ROF: ${weapon.rof}</small>
+                        </div>
+                        <div>
+                            <button class="btn btn-outline-primary btn-sm me-1" onclick="rollWeaponAttackByIndex(${index})">
+                                🎯 Atacar
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="rollWeaponDamageByIndex(${index})">
+                                🎲 Dano
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        /**
+         * Rola ataque por índice da arma
+         */
+        function rollWeaponAttackByIndex(index) {
+            const weapons = getCurrentWeapons();
+            const weapon = weapons[index];
+            if (!weapon) return;
+            
+            const skillName = weapon.skill;
+            let skillElement, statName;
+            
+            if (skillName === 'Briga' || skillName === 'Arma Branca') {
+                skillElement = document.getElementById('skill_' + skillName.replace(/\s/g, '_'));
+                statName = skillName === 'Briga' ? 'dex' : 'dex';
+            } else if (skillName === 'Arma de Fogo' || skillName === 'Armas Pesadas' || skillName === 'Arco') {
+                skillElement = document.getElementById('skill_' + skillName.replace(/\s/g, '_'));
+                statName = 'ref';
+            }
+            
+            const skillLevel = parseInt(skillElement?.value) || 0;
+            const statValue = parseInt(document.getElementById(statName)?.value) || 6;
+            
+            const roll = rollDice(10);
+            const total = roll.total + skillLevel + statValue;
+            
+            let success = '';
+            if (total >= 17) success = ' - Sucesso Crítico!';
+            else if (total >= 13) success = ' - Sucesso!';
+            else if (total >= 9) success = ' - Sucesso Parcial';
+            else success = ' - Falha';
+            
+            showDiceResult(
+                `Ataque - ${weapon.name}`,
+                { total, rolls: [roll.total] },
+                `${skillName}: ${skillLevel} + ${statName.toUpperCase()}: ${statValue} + 1d10: ${roll.total} = ${total}${success}`
+            );
+        }
+
+        /**
+         * Rola dano por índice da arma
+         */
+        function rollWeaponDamageByIndex(index) {
+            const weapons = getCurrentWeapons();
+            const weapon = weapons[index];
+            if (!weapon) return;
+            
+            const damageFormula = weapon.damage;
+            if (!damageFormula) {
+                alert('Fórmula de dano não definida!');
+                return;
+            }
+            
+            // Parse da fórmula (ex: "2d6", "3d6+2")
+            const match = damageFormula.match(/(\d+)d(\d+)(\+\d+)?/);
+            if (!match) {
+                alert('Fórmula de dano inválida!');
+                return;
+            }
+            
+            const diceCount = parseInt(match[1]);
+            const diceSides = parseInt(match[2]);
+            const bonus = match[3] ? parseInt(match[3]) : 0;
+            
+            const roll = rollDice(diceSides, diceCount);
+            const total = roll.total + bonus;
+            
+            let bonusText = bonus > 0 ? ` + ${bonus}` : bonus < 0 ? ` - ${Math.abs(bonus)}` : '';
+            
+            showDiceResult(
+                `Dano - ${weapon.name}`,
+                { total, rolls: roll.rolls },
+                `${diceCount}d${diceSides}${bonusText} = ${total} pontos de dano`
+            );
+        }
+
+        /**
+         * Exibe uma seção específica
+         */
+        function showSection(section) {
+            document.getElementById('character-section').style.display = section === 'character' ? 'block' : 'none';
+            document.getElementById('characters-section').style.display = section === 'characters' ? 'block' : 'none';
+            document.getElementById('combat-section').style.display = section === 'combat' ? 'block' : 'none';
+            document.getElementById('netrunning-section').style.display = section === 'netrunning' ? 'block' : 'none';
+            
+            if (section === 'characters') {
+                updateCharactersList();
+            } else if (section === 'combat') {
+                updateCombatWeapons();
+            }
+            
+            // Atualiza navbar
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        /**
+         * Atualiza a lista de personagens
+         */
+        function updateCharactersList() {
+            const container = document.getElementById('character-list');
+            container.innerHTML = '';
+            
+            characters.forEach(character => {
+                const col = document.createElement('div');
+                col.className = 'col-md-6 col-lg-4 mb-3';
+                
+                col.innerHTML = `
+                    <div class="cyber-card p-3 h-100">
+                        <h5><i class="bi bi-person-circle"></i> ${character.name}</h5>
+                        <p class="mb-2">
+                            <strong>Papel:</strong> ${character.role || 'Não definido'}<br>
+                            <strong>Nível:</strong> ${character.roleLevel}<br>
+                            <strong>Idade:</strong> ${character.age || 'N/A'}
+                        </p>
+                        <div class="d-flex gap-1">
+                            <button class="btn cyber-btn btn-sm flex-fill" onclick="loadCharacter('${character.id}'); showSection('character');">
+                                <i class="bi bi-pencil"></i> Editar
+                            </button>
+                            <button class="btn btn-outline-info btn-sm" onclick="duplicateCharacter('${character.id}')">
+                                <i class="bi bi-copy"></i>
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="deleteCharacter('${character.id}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(col);
+            });
+        }
+
+        /**
+         * Duplica um personagem
+         */
+        function duplicateCharacter(id) {
+            const character = characters.find(c => c.id === id);
+            if (!character) return;
+            
+            const newCharacter = JSON.parse(JSON.stringify(character));
+            newCharacter.id = Date.now().toString();
+            newCharacter.name = character.name + ' (Cópia)';
+            
+            characters.push(newCharacter);
+            saveCharactersToStorage();
+            updateCharactersList();
+        }
+
+        /**
+         * Deleta um personagem
+         */
+        function deleteCharacter(id) {
+            if (!confirm('Tem certeza que deseja deletar este personagem?')) return;
+            
+            const index = characters.findIndex(c => c.id === id);
+            if (index === -1) return;
+            
+            characters.splice(index, 1);
+            saveCharactersToStorage();
+            
+            // Se o personagem deletado estava sendo editado, carrega outro ou cria novo
+            if (currentCharacterId === id) {
+                if (characters.length > 0) {
+                    loadCharacter(characters[0].id);
+                } else {
+                    createNewCharacter();
+                }
+            }
+            
+            updateCharactersList();
+        }
+
+        /**
+         * Exporta todos os personagens como um arquivo JSON
+         */
+        function exportAllCharacters() {
+            if (characters.length === 0) {
+                alert('Nenhum personagem para exportar!');
+                return;
+            }
+            
+            const dataStr = JSON.stringify(characters, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = 'cyberpunk_personagens.json';
+            link.click();
+        }
+
+        /**
+         * Importa personagens de arquivo JSON
+         */
+        function importCharacter() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        
+                        // Verifica se é um array de personagens ou um personagem único
+                        const charactersToImport = Array.isArray(data) ? data : [data];
+                        
+                        charactersToImport.forEach(character => {
+                            if (character.id) {
+                                character.id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
+                                characters.push(character);
+                            }
+                        });
+                        
+                        saveCharactersToStorage();
+                        updateCharactersList();
+                        
+                        alert(`${charactersToImport.length} personagem(ns) importado(s) com sucesso!`);
+                    } catch (error) {
+                        alert('Erro ao importar arquivo: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        /**
+         * Sistema de backup automático
+         */
+        function setupAutoBackup() {
+            // Cria backup a cada 5 minutos
+            setInterval(() => {
+                if (characters.length > 0) {
+                    const backup = {
+                        timestamp: new Date().toISOString(),
+                        characters: characters
+                    };
+                    localStorage.setItem('cyberpunk_backup', JSON.stringify(backup));
+                    console.log('Backup automático realizado:', new Date().toLocaleTimeString());
+                }
+            }, 300000); // 5 minutos
+        }
+
+        /**
+         * Restaura backup se necessário
+         */
+        function checkForBackup() {
+            const backup = localStorage.getItem('cyberpunk_backup');
+            if (backup && characters.length === 0) {
+                try {
+                    const backupData = JSON.parse(backup);
+                    if (backupData.characters && backupData.characters.length > 0) {
+                        const restore = confirm('Backup encontrado! Deseja restaurar os personagens salvos?');
+                        if (restore) {
+                            characters = backupData.characters;
+                            saveCharactersToStorage();
+                            if (characters.length > 0) {
+                                loadCharacter(characters[0].id);
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Erro ao restaurar backup:', error);
+                }
+            }
+        }
+
+        /**
+         * Adiciona eventos de teclado para navegação rápida
+         */
+        function addKeyboardShortcuts() {
+            document.addEventListener('keydown', function(e) {
+                // Ctrl + S para salvar
+                if (e.ctrlKey && e.key === 's') {
+                    e.preventDefault();
+                    saveCharacter();
+                }
+                
+                // Ctrl + N para novo personagem
+                if (e.ctrlKey && e.key === 'n') {
+                    e.preventDefault();
+                    createNewCharacter();
+                }
+                
+                // Ctrl + 1 para mostrar ficha
+                if (e.ctrlKey && e.key === '1') {
+                    e.preventDefault();
+                    showSection('character');
+                }
+                
+                // Ctrl + 2 para mostrar combate
+                if (e.ctrlKey && e.key === '2') {
+                    e.preventDefault();
+                    showSection('combat');
+                }
+                
+                // Ctrl + 3 para mostrar netrunning
+                if (e.ctrlKey && e.key === '3') {
+                    e.preventDefault();
+                    showSection('netrunning');
+                }
+                
+                // Ctrl + 4 para mostrar lista de personagens
+                if (e.ctrlKey && e.key === '4') {
+                    e.preventDefault();
+                    showSection('characters');
+                }
+            });
+        }
+
+        /**
+         * Adiciona validação para os campos de estatísticas
+         */
+        function validateStats() {
+            const statElements = ['int', 'ref', 'dex', 'tech', 'cool', 'will', 'luck', 'move', 'body', 'emp'];
+            
+            statElements.forEach(stat => {
+                const element = document.getElementById(stat);
+                if (element) {
+                    // Garante que valores estejam entre 2 e 8
+                    element.addEventListener('input', function() {
+                        let value = parseInt(this.value);
+                        if (value < 2) this.value = 2;
+                        if (value > 8) this.value = 8;
+                    });
+                }
+            });
+        }
+
+        /**
+         * Calculadora de XP
+         */
+        function showXPCalculator() {
+            const currentIP = parseInt(document.getElementById('improvementPoints').value) || 0;
+            const newIP = prompt(`Improvement Points atuais: ${currentIP}\nQuantos IPs adicionar?`, '0');
+            
+            if (newIP && !isNaN(newIP)) {
+                const totalIP = currentIP + parseInt(newIP);
+                document.getElementById('improvementPoints').value = totalIP;
+                
+                if (currentCharacterId) {
+                    saveCharacter();
+                }
+                
+                alert(`Total de Improvement Points: ${totalIP}`);
+            }
+        }
+
+        /**
+         * Calculadora de Eurodólares
+         */
+        function showMoneyCalculator() {
+            const currentMoney = parseInt(document.getElementById('money').value) || 0;
+            const change = prompt(`Eurodólares atuais: ${currentMoney}eb\nQuantia a adicionar/subtrair (use - para subtrair):`, '0');
+            
+            if (change && !isNaN(change)) {
+                const newTotal = Math.max(0, currentMoney + parseInt(change));
+                document.getElementById('money').value = newTotal;
+                
+                if (currentCharacterId) {
+                    saveCharacter();
+                }
+                
+                alert(`Total de Eurodólares: ${newTotal}eb`);
+            }
+        }
+
+        /**
+         * Calculadora de dano por localização
+         */
+        function rollLocationDamage() {
+            const roll = rollDice(10);
+            const locations = {
+                1: 'Cabeça',
+                2: 'Cabeça', 
+                3: 'Corpo',
+                4: 'Corpo',
+                5: 'Corpo',
+                6: 'Braço Direito',
+                7: 'Braço Esquerdo',
+                8: 'Braço Direito',
+                9: 'Perna Direita',
+                10: 'Perna Esquerda'
+            };
+            
+            const location = locations[roll.total];
+            
+            showDiceResult(
+                'Localização do Dano',
+                roll,
+                `Atingiu: ${location}`
+            );
+        }
+
+        /**
+         * Inicialização quando a página carregar
+         */
+        document.addEventListener('DOMContentLoaded', function() {
+            initSystem();
+            checkForBackup();
+            addKeyboardShortcuts();
+            validateStats();
+            setupAutoBackup();
+            
+            // Adiciona listeners para auto-save
+            const autoSaveElements = [
+                'characterName', 'role', 'roleLevel', 'age', 'improvementPoints',
+                'culturalOrigin', 'personality', 'humanity', 'money',
+                'armor-head', 'armor-body', 'armor-arms', 'armor-legs',
+                'backstory', 'notes', 'mostImportantValue', 'mostValuedPossession', 'relationships'
+            ];
+            
+            autoSaveElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('blur', function() {
+                        if (currentCharacterId) {
+                            setTimeout(saveCharacter, 100);
+                        }
+                    });
+                }
+            });
+            
+            // Auto-save para estatísticas
+            ['int', 'ref', 'dex', 'tech', 'cool', 'will', 'luck', 'move', 'body', 'emp'].forEach(stat => {
+                const element = document.getElementById(stat);
+                if (element) {
+                    element.addEventListener('change', function() {
+                        updateDerivedStats();
+                        if (currentCharacterId) {
+                            setTimeout(saveCharacter, 100);
+                        }
+                    });
+                }
+            });
+            
+            // Auto-save para vida
+            ['currentPhysicalHealth', 'currentMentalHealth'].forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('change', function() {
+                        updateHealthBars();
+                        if (currentCharacterId) {
+                            setTimeout(saveCharacter, 100);
+                        }
+                    });
+                }
+            });
+            
+            // Inicializa tooltips do Bootstrap
+            const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+            const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+        });
+
+        // Atalhos adicionais para o sistema
+        function addUtilityFunctions() {
+            // Adiciona botões de utilidade ao menu
+            const navbarNav = document.querySelector('.navbar-nav.me-auto');
+            const utilityDropdown = document.createElement('li');
+            utilityDropdown.className = 'nav-item dropdown';
+            utilityDropdown.innerHTML = `
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-tools"></i> Ferramentas
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" onclick="showXPCalculator()">Calculadora de IP</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="showMoneyCalculator()">Calculadora de €$</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="rollLocationDamage()">Localização de Dano</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#" onclick="rollDice(6).total; showDiceResult('D6', rollDice(6), '')">Rolar 1d6</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="rollDice(10).total; showDiceResult('D10', rollDice(10), '')">Rolar 1d10</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="rollDice(100).total; showDiceResult('D100', rollDice(100), '')">Rolar 1d100</a></li>
+                </ul>
+            `;
+            navbarNav.appendChild(utilityDropdown);
+        }
+
+        // Adiciona as funções de utilidade após o carregamento
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(addUtilityFunctions, 100);
+        });
+    </script>
+</body>
+</html>
