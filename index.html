@@ -507,7 +507,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <input type="number" class="form-control cyber-input" id="currentPhysicalHealth" style="width: 60px;" onchange="updateHealthBars()">
                             <span>/</span>
-                            <span id="maxPhysicalHealth">40</span>
+                            <input type="number" class="form-control cyber-input" id="maxPhysicalHealth" style="width: 60px;" min="1" onchange="updateHealthBars(); if(currentCharacterId) setTimeout(saveCharacter, 100);">
                         </div>
                         <div class="mt-2">
                             <button class="btn btn-outline-danger btn-sm" onclick="takeDamage('Physical', 1)">-1</button>
@@ -524,7 +524,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <input type="number" class="form-control cyber-input" id="currentMentalHealth" style="width: 60px;" onchange="updateHealthBars()">
                             <span>/</span>
-                            <span id="maxMentalHealth">40</span>
+                            <input type="number" class="form-control cyber-input" id="maxMentalHealth" style="width: 60px;" min="1" onchange="updateHealthBars(); if(currentCharacterId) setTimeout(saveCharacter, 100);">
                         </div>
                         <div class="mt-2">
                             <button class="btn btn-outline-danger btn-sm" onclick="takeDamage('Mental', 1)">-1</button>
@@ -1168,7 +1168,9 @@
             // Carrega saúde
             if (character.health) {
                 document.getElementById('currentPhysicalHealth').value = character.health.physical.current;
+                document.getElementById('maxPhysicalHealth').value = character.health.physical.max;
                 document.getElementById('currentMentalHealth').value = character.health.mental.current;
+                document.getElementById('maxMentalHealth').value = character.health.mental.max;
             }
             
             // Carrega humanidade e dinheiro
@@ -1236,11 +1238,11 @@
             character.health = {
                 physical: {
                     current: parseInt(document.getElementById('currentPhysicalHealth').value),
-                    max: parseInt(document.getElementById('maxPhysicalHealth').textContent)
+                    max: parseInt(document.getElementById('maxPhysicalHealth').value)
                 },
                 mental: {
                     current: parseInt(document.getElementById('currentMentalHealth').value),
-                    max: parseInt(document.getElementById('maxMentalHealth').textContent)
+                    max: parseInt(document.getElementById('maxMentalHealth').value)
                 }
             };
             
@@ -1324,32 +1326,44 @@
             const emp = parseInt(document.getElementById('emp').value) || 6;
             
             // Calcula estatísticas derivadas
-            const speed = move * 3; // MOVE x 3 metros
-            const run = move * 6; // MOVE x 6 metros  
-            const leap = Math.floor(run / 4); // Corrida / 4
-            const carryLimit = body * 10; // BODY x 10 kg
-            const endurance = body + will; // BODY + WILL
+            const speed = move * 3;
+            const run = move * 6;  
+            const leap = Math.floor(run / 4);
+            const carryLimit = body * 10;
+            const endurance = body + will;
             
-            // Calcula vida máxima
-            const maxPhysical = (body * 5) + 10; // (BODY x 5) + 10
-            const maxMental = (will * 5) + 10; // (WILL x 5) + 10
+            // Calcula vida máxima sugerida (mas não força)
+            const suggestedMaxPhysical = (body * 5) + 10;
+            const suggestedMaxMental = (will * 5) + 10;
             
             // Atualiza os campos
-            document.getElementById('initiative').value = ref; // Base da iniciativa
+            document.getElementById('initiative').value = ref;
             document.getElementById('speed').value = speed;
             document.getElementById('run').value = run;
             document.getElementById('leap').value = leap;
             document.getElementById('carryLimit').value = carryLimit;
             document.getElementById('endurance').value = endurance;
-            document.getElementById('maxPhysicalHealth').textContent = maxPhysical;
-            document.getElementById('maxMentalHealth').textContent = maxMental;
             
-            // Atualiza valores atuais se estão vazios
+            // Atualiza valores de vida máxima apenas se estão vazios
+            const maxPhysicalElement = document.getElementById('maxPhysicalHealth');
+            const maxMentalElement = document.getElementById('maxMentalHealth');
             const currentPhysical = document.getElementById('currentPhysicalHealth');
             const currentMental = document.getElementById('currentMentalHealth');
             
-            if (!currentPhysical.value) currentPhysical.value = maxPhysical;
-            if (!currentMental.value) currentMental.value = maxMental;
+            if (!maxPhysicalElement.value) {
+                maxPhysicalElement.value = suggestedMaxPhysical;
+            }
+            if (!maxMentalElement.value) {
+                maxMentalElement.value = suggestedMaxMental;
+            }
+            
+            // Atualiza valores atuais se estão vazios
+            if (!currentPhysical.value) {
+                currentPhysical.value = maxPhysicalElement.value;
+            }
+            if (!currentMental.value) {
+                currentMental.value = maxMentalElement.value;
+            }
             
             updateHealthBars();
             updateHumanityLoss();
@@ -1396,21 +1410,21 @@
         /**
          * Cura vida física ou mental
          */
-        function heal(type, amount) {
-            const currentElement = document.getElementById(`current${type}Health`);
-            const maxElement = document.getElementById(`max${type}Health`);
-            const current = parseInt(currentElement.value) || 0;
-            const max = parseInt(maxElement.textContent) || 1;
-            const newValue = Math.min(max, current + amount);
-            
-            currentElement.value = newValue;
-            updateHealthBars();
-            
-            // Auto-save após mudança
-            if (currentCharacterId) {
-                setTimeout(saveCharacter, 100);
+            function heal(type, amount) {
+                const currentElement = document.getElementById(`current${type}Health`);
+                const maxElement = document.getElementById(`max${type}Health`);
+                const current = parseInt(currentElement.value) || 0;
+                const max = parseInt(maxElement.value) || 1;
+                const newValue = Math.min(max, current + amount);
+                
+                currentElement.value = newValue;
+                updateHealthBars();
+                
+                // Auto-save após mudança
+                if (currentCharacterId) {
+                    setTimeout(saveCharacter, 100);
+                }
             }
-        }
 
         /**
          * Adiciona um novo equipamento
@@ -2445,7 +2459,8 @@
                 'characterName', 'role', 'roleLevel', 'age', 'improvementPoints',
                 'culturalOrigin', 'personality', 'humanity', 'money',
                 'armor-head', 'armor-body', 'armor-arms', 'armor-legs',
-                'backstory', 'notes', 'mostImportantValue', 'mostValuedPossession', 'relationships'
+                'backstory', 'notes', 'mostImportantValue', 'mostValuedPossession', 'relationships',
+                'maxPhysicalHealth', 'maxMentalHealth'
             ];
             
             autoSaveElements.forEach(id => {
@@ -2488,6 +2503,8 @@
             // Inicializa tooltips do Bootstrap
             const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
             const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+        
+        
         });
 
         // Atalhos adicionais para o sistema
